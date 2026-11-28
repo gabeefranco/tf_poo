@@ -3,6 +3,8 @@ package com.gabeefranco.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import com.gabeefranco.Sistema;
 import com.gabeefranco.entidades.Ingresso;
 import com.gabeefranco.entidades.IngressoInteira;
@@ -10,7 +12,7 @@ import com.gabeefranco.entidades.IngressoMeia;
 import com.gabeefranco.entidades.IngressoPromocional;
 import com.gabeefranco.entidades.IngressoVip;
 import com.gabeefranco.entidades.Promocao;
-import com.gabeefranco.Sistema;
+import com.gabeefranco.entidades.Venda;
 import com.gabeefranco.consultas.MetodoEventosFuturos;
 import com.gabeefranco.dto.CriarIngressoDTO;
 import com.gabeefranco.entidades.Evento;
@@ -113,8 +115,33 @@ public class VendaView extends VerticalLayout {
     }
 
     private void mostrarInfoEvento(Evento selecionado) {
-        // TODO: mostrar disponibilidade geral e promocional do evento (e avisar se for evento passado).
-        infoEvento.setText("");
+        if (selecionado == null) {
+            infoEvento.setText("");
+            return;
+        }
+
+        int vendidos = 0;
+        int promocionaisVendidos = 0;
+        for (Venda v : Sistema.getCadastroVendas().getVendas(selecionado.id())) {
+            for (Ingresso i : Sistema.getCadastroIngressos().getIngressos(v.id())) {
+                vendidos++;
+                if (i.getModalidade().equalsIgnoreCase("Promocional")) {
+                    promocionaisVendidos++;
+                }
+            }
+        }
+
+        String texto = "Vagas disponíveis: " + (selecionado.capacidade() - vendidos);
+
+        Promocao promocao = Sistema.getCadastroPromocoes().getPromocaoPorEvento(selecionado.id());
+        if (promocao != null) {
+            texto += " | Promocionais disponíveis: " + (promocao.limitePromocional() - promocionaisVendidos);
+        }
+
+        if (selecionado.data().isBefore(LocalDate.now())) {
+            texto += " Evento já realizado";
+        }
+        infoEvento.setText(texto);
     }
 
     private void incluir() {

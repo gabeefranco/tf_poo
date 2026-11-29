@@ -26,6 +26,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
@@ -71,6 +72,10 @@ public class VendaView extends VerticalLayout {
 
         modalidade.setItems("INTEIRA", "MEIA_ENTRADA", "VIP", "PROMOCIONAL");
         participanteCpf.setMaxLength(11);
+        participanteNome.setValueChangeMode(ValueChangeMode.EAGER);
+        participanteCpf.setValueChangeMode(ValueChangeMode.EAGER);
+        justificativa.setValueChangeMode(ValueChangeMode.EAGER);
+        comprador.setValueChangeMode(ValueChangeMode.EAGER);
         participanteCpf.setAllowedCharPattern("[0-9]");
         justificativa.setVisible(false);
 
@@ -98,8 +103,13 @@ public class VendaView extends VerticalLayout {
         incluir.addClickListener(e -> incluir());
         confirmar.addClickListener(e -> pedirConfirmacao());
         descartar.addClickListener(e -> descartar());
-        // TODO: habilitar/desabilitar "incluir", "confirmar" e "descartar" conforme os campos e a cesta.
-    }
+        evento.addValueChangeListener(e -> atualizarBotoes());
+        modalidade.addValueChangeListener(e -> atualizarBotoes());
+        participanteNome.addValueChangeListener(e -> atualizarBotoes());
+        participanteCpf.addValueChangeListener(e -> atualizarBotoes());
+        justificativa.addValueChangeListener(e -> atualizarBotoes());
+        comprador.addValueChangeListener(e -> atualizarBotoes());
+    }   
 
     private void montarTela() {
         HorizontalLayout cabecalho = new HorizontalLayout(evento, comprador);
@@ -184,6 +194,7 @@ public class VendaView extends VerticalLayout {
 
     private void atualizarTela() {
         gridCesta.setItems(cesta);
+        atualizarBotoes();
         // TODO: recalcular o resumo (quantidade e valor total) e o estado dos botões.
         resumo.setText(cesta.size() + " ingresso(s) na venda");
     }
@@ -203,5 +214,21 @@ public class VendaView extends VerticalLayout {
         }
 
         return ingresso.calcularPreco(e.precoBase());
-}
+    }
+    private void atualizarBotoes() {
+        boolean formularioOk = evento.getValue() != null
+                && modalidade.getValue() != null
+                && !participanteNome.getValue().isBlank()
+                && participanteCpf.getValue().length() == 11;
+
+        if ("MEIA_ENTRADA".equals(modalidade.getValue())) {
+            formularioOk = formularioOk && !justificativa.getValue().isBlank();
+        }
+
+        incluir.setEnabled(formularioOk);
+
+        boolean temItens = !cesta.isEmpty();
+        confirmar.setEnabled(temItens && !comprador.getValue().isBlank());
+        descartar.setEnabled(temItens);
+    }
 }

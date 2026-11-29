@@ -41,6 +41,8 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
     private final Button voltar = new Button("Eventos", VaadinIcon.ARROW_LEFT.create());
     private final H2 titulo = new H2("Evento");
 
+    private Evento eventoAtual;
+
     // Detalhes do evento
     private final Span detalheDescricao = new Span();
     private final Span detalheDataLocal = new Span();
@@ -84,9 +86,15 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
         gridIngressos.addColumn(Ingresso::getParticipanteNome).setHeader("Participante").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getParticipanteCpf).setHeader("CPF").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getJustificativa).setHeader("Justificativa").setAutoWidth(true);
-        // TODO: coluna "Preço" (calcularPreco com o preço-base do evento) e "Entrada antecipada"
-        //       (permiteEntradaAntecipada).
-
+        gridIngressos.addColumn(i -> i.calcularPreco(eventoAtual.precoBase()))
+                .setHeader("Preço").setAutoWidth(true);
+       gridIngressos.addColumn(i -> {
+            if (i.permiteEntradaAntecipada()) {
+                return "Sim";
+            } else {
+                return "Não";
+            }
+            }).setHeader("Entrada antecipada").setAutoWidth(true);
         gridArrecadacaoPorModalidade.addColumn(o -> "").setHeader("Modalidade");
         gridArrecadacaoPorModalidade.addColumn(o -> "").setHeader("Arrecadação (R$)");
     }
@@ -134,6 +142,7 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
 }
 
     private void mostrarEvento(Evento evento) {
+        eventoAtual = evento;
         titulo.setText(evento.titulo());
 
         detalhePreco.setText("Preço-base: " + evento.precoBase());

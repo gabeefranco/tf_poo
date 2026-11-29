@@ -4,18 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import com.gabeefranco.Sistema;
+import com.gabeefranco.dto.CriarIngressoDTO;
+import com.gabeefranco.entidades.Evento;
 import com.gabeefranco.entidades.Ingresso;
+import com.gabeefranco.entidades.Promocao;
 import com.gabeefranco.entidades.IngressoInteira;
 import com.gabeefranco.entidades.IngressoMeia;
 import com.gabeefranco.entidades.IngressoPromocional;
 import com.gabeefranco.entidades.IngressoVip;
-import com.gabeefranco.entidades.Promocao;
 import com.gabeefranco.entidades.Venda;
 import com.gabeefranco.consultas.MetodoEventosFuturos;
-import com.gabeefranco.dto.CriarIngressoDTO;
-import com.gabeefranco.entidades.Evento;
+import com.gabeefranco.dto.CriarVendaDTO;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -32,6 +34,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.component.notification.Notification;
 
 /** Funcionalidades 3 e 4: venda com vários ingressos (cesta), validada como um todo. */
 @Route(value = "nova-venda", layout = LayoutPrincipal.class)
@@ -186,9 +189,16 @@ public class VendaView extends VerticalLayout {
     }
 
     private void registrar() {
-        // TODO: chamar o domínio (valida tudo ou nada); se der certo, mostrar Notification de sucesso
-        //       e limpar a cesta; se der erro (capacidade, cota promocional, evento passado...),
-        //       mostrar Notification de erro e manter a cesta.
+        CriarVendaDTO venda = new CriarVendaDTO(evento.getValue().id(), comprador.getValue(), LocalDateTime.now());
+        try {
+            Sistema.getCadastroVendas().registrarVenda(venda, cesta);
+            Notification.show("Venda registrada com sucesso", 4000, Notification.Position.TOP_CENTER);
+            cesta.clear();
+            comprador.clear();
+            mostrarInfoEvento(evento.getValue());
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            Notification.show(ex.getMessage(), 5000, Notification.Position.TOP_CENTER);
+        }
         atualizarTela();
     }
 

@@ -1,9 +1,15 @@
 package com.gabeefranco.cadastros;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.gabeefranco.Sistema;
+import com.gabeefranco.dto.CriarIngressoDTO;
 import com.gabeefranco.dto.CriarVendaDTO;
+import com.gabeefranco.entidades.Evento;
+import com.gabeefranco.entidades.Ingresso;
+import com.gabeefranco.entidades.Promocao;
 import com.gabeefranco.entidades.Venda;
 
 
@@ -15,10 +21,11 @@ public class CadastroVendas {
     vendas = new ArrayList<>();
   }
   
-  public void criarVenda(CriarVendaDTO dto) {
-    String id = "V" + ++lastId;  
+  public Venda criarVenda(CriarVendaDTO dto) {
+    String id = "V" + ++lastId;
     Venda v = new Venda(id, dto.eventoId(), dto.comprador(), dto.dataHora());
     vendas.add(v);
+    return v;
   }
 
   public List<Venda> getVendas(String eventoId) {
@@ -33,5 +40,59 @@ public class CadastroVendas {
     }
 
     return null;
+  }
+  public Venda registrarVenda(CriarVendaDTO dto, List<CriarIngressoDTO> ingressos) {
+    // ---------- FASE 1: validar (nada é criado ainda) ----------
+    Evento evento = Sistema.getCadastroEventos().getEventoPorId(dto.eventoId());
+    if (evento == null) {
+        throw new IllegalArgumentException("Evento não encontrado");
+    }
+    if (ingressos.isEmpty()) {
+        throw new IllegalArgumentException("A venda não tem ingressos");
+    }
+    if (evento.data().isBefore(LocalDate.now())) {
+        throw new IllegalStateException("Evento já realizado");
+    }
+
+    int vendidos = 0;
+    int promocionaisVendidos = 0;
+    for (Venda v : getVendas(evento.id())) {
+        for (Ingresso i : Sistema.getCadastroIngressos().getIngressos(v.id())) {
+            vendidos++;
+            if (i.getModalidade().equalsIgnoreCase("Promocional")) {
+                promocionaisVendidos++;
+            }
+        }
+    }
+
+    int novosPromocionais = 0;
+    for (CriarIngressoDTO i : ingressos) {
+        if ("PROMOCIONAL".equals(i.modalidade())) {
+            novosPromocionais++;
+        }
+    }
+
+    if (vendidos + ingressos.size() > evento.capacidade()) {
+        throw new IllegalStateException("Capacidade do evento excedida");
+    }
+
+    if (novosPromocionais > 0) {
+        Promocao promocao = Sistema.getCadastroPromocoes().getPromocaoPorEvento(evento.id());
+        if (promocao == null) {
+            throw new IllegalStateException("Este evento não tem ingressos promocionais");
+        }
+        if (promocionaisVendidos + novosPromocionais > promocao.limitePromocional()) {
+            throw new IllegalStateException("Cota de ingressos promocionais excedida");
+        }
+    }
+
+      // ---------- FASE 2: criar (só chega aqui se tudo passou) ----------
+      Venda venda = criarVenda(dto);
+      for (CriarIngressoDTO i : ingressos) {
+          CriarIngressoDTO comVenda = new CriarIngressoDTO(venda.id(), i.modalidade(),
+                  i.nomeParticipante(), i.cpfParticipante(), i.justificativa());
+          Sistema.getCadastroIngressos().criarIngresso(comVenda);
+      }
+      return venda;
   }
 }

@@ -3,6 +3,7 @@ package com.gabeefranco.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -176,8 +177,10 @@ public class VendaView extends VerticalLayout {
     private void pedirConfirmacao() {
         Dialog dialogo = new Dialog();
         dialogo.setHeaderTitle("Confirmar venda");
-        // TODO: mostrar comprador, quantidade de ingressos e valor total.
-        dialogo.add(new Paragraph("Resumo da venda..."));
+        dialogo.add(new Paragraph("Comprador: " + comprador.getValue()));
+        dialogo.add(new Paragraph("Evento: " + evento.getValue().titulo()));
+        dialogo.add(new Paragraph("Quantidade de ingressos: " + cesta.size()));
+        dialogo.add(new Paragraph("Valor total: R$ " + calcularTotalCesta()));
         Button sim = new Button("Confirmar", e -> {
             dialogo.close();
             registrar();
@@ -240,5 +243,12 @@ public class VendaView extends VerticalLayout {
         boolean temItens = !cesta.isEmpty();
         confirmar.setEnabled(temItens && !comprador.getValue().isBlank());
         descartar.setEnabled(temItens);
+    }
+    private BigDecimal calcularTotalCesta() {
+        BigDecimal total = BigDecimal.ZERO;
+        for (CriarIngressoDTO dto : cesta) {
+            total = total.add(calcularPreco(dto));
+        }
+        return total.setScale(2, RoundingMode.HALF_UP);
     }
 }

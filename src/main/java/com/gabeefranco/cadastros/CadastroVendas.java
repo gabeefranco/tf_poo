@@ -3,11 +3,14 @@ package com.gabeefranco.cadastros;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.math.BigDecimal;
 
 import com.gabeefranco.Sistema;
 import com.gabeefranco.dto.CriarIngressoDTO;
 import com.gabeefranco.dto.CriarVendaDTO;
+import com.gabeefranco.entidades.ArrecadacaoModalidade;
 import com.gabeefranco.entidades.Evento;
 import com.gabeefranco.entidades.Ingresso;
 import com.gabeefranco.entidades.Promocao;
@@ -56,6 +59,53 @@ public class CadastroVendas {
     }
     return total;
   }
+
+  public List<Ingresso> getIngressosDoEvento(String eventoId) {
+    List<Ingresso> resultado = new ArrayList<>();
+    for (Venda v : getVendas(eventoId)) {
+      resultado.addAll(Sistema.getCadastroIngressos().getIngressos(v.id()));
+    }
+    return resultado;
+  }
+
+  public int getQuantidadeVendida(String eventoId) {
+    return getIngressosDoEvento(eventoId).size();
+  }
+
+  public BigDecimal getArrecadacaoTotal(String eventoId) {
+    return getVendas(eventoId).stream()
+        .map(v -> getValorTotal(v.id()))
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  public double getPercentualOcupacao(Evento evento) {
+    return getQuantidadeVendida(evento.id()) * 100.0 / evento.capacidade();
+  }
+
+  public String getModalidadeMaisVendida(String eventoId) {
+    Map<String, Long> porModalidade = getIngressosDoEvento(eventoId).stream()
+        .collect(Collectors.groupingBy(Ingresso::getModalidade, Collectors.counting()));
+    return porModalidade.entrySet().stream()
+        .max(Map.Entry.comparingByValue())
+        .map(Map.Entry::getKey)
+        .orElse("Nenhuma venda");
+  }
+
+  public long getQuantidadeEntradaAntecipada(String eventoId) {
+    return getIngressosDoEvento(eventoId).stream()
+        .filter(Ingresso::permiteEntradaAntecipada)
+        .count();
+  }
+
+  public List<ArrecadacaoModalidade> getArrecadacaoPorModalidade(Evento evento) {
+    Map<String, BigDecimal> porModalidade = getIngressosDoEvento(evento.id()).stream()
+        .collect(Collectors.groupingBy(Ingresso::getModalidade,
+            Collectors.reducing(BigDecimal.ZERO, i -> i.calcularPreco(evento.precoBase()), BigDecimal::add)));
+    return porModalidade.entrySet().stream()
+        .map(e -> new ArrecadacaoModalidade(e.getKey(), e.getValue()))
+        .toList();
+  }
+
   public Venda registrarVenda(CriarVendaDTO dto, List<CriarIngressoDTO> ingressos) {
     // ---------- FASE 1: validar (nada é criado ainda) ----------
     Evento evento = Sistema.getCadastroEventos().getEventoPorId(dto.eventoId());

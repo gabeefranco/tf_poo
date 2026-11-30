@@ -93,8 +93,8 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
                 return "Não";
             }
             }).setHeader("Entrada antecipada").setAutoWidth(true);
-        gridArrecadacaoPorModalidade.addColumn(o -> "").setHeader("Modalidade");
-        gridArrecadacaoPorModalidade.addColumn(o -> "").setHeader("Arrecadação (R$)");
+        gridArrecadacaoPorModalidade.addColumn(ArrecadacaoModalidade::modalidade).setHeader("Modalidade");
+        gridArrecadacaoPorModalidade.addColumn(a -> Formatos.moeda(a.arrecadacao())).setHeader("Arrecadação (R$)");
     }
 
     private void registrarOuvintes() {
@@ -182,9 +182,12 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
     }
 
     private void atualizarConsultas(Evento evento) {
-        // TODO: preencher as consultas gerenciais do evento: ingressos vendidos, arrecadação total,
-        //       percentual de ocupação, modalidade mais vendida, participantes com entrada antecipada
-        //       e arrecadação agrupada por modalidade (gridArrecadacaoPorModalidade.setItems(...)).
-        modalidadeMaisVendida.setText("modalidade mais vendida");
+        CadastroVendas cv = Sistema.getCadastroVendas();
+        ingressosVendidos.setText("Ingressos vendidos: " + cv.getQuantidadeVendida(evento.id()));
+        arrecadacao.setText("Arrecadação total: R$ " + Formatos.moeda(cv.getArrecadacaoTotal(evento.id())));
+        ocupacao.setText(String.format("Ocupação: %.1f%%", cv.getPercentualOcupacao(evento)));
+        modalidadeMaisVendida.setText("Modalidade mais vendida: " + cv.getModalidadeMaisVendida(evento.id()));
+        entradaAntecipada.setText("Com entrada antecipada: " + cv.getQuantidadeEntradaAntecipada(evento.id()));
+        gridArrecadacaoPorModalidade.setItems(cv.getArrecadacaoPorModalidade(evento));
     }
 }

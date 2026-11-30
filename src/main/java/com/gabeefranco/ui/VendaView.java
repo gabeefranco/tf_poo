@@ -36,6 +36,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 
 /** Funcionalidades 3 e 4: venda com vários ingressos (cesta), validada como um todo. */
 @Route(value = "nova-venda", layout = LayoutPrincipal.class)
@@ -107,7 +108,8 @@ public class VendaView extends VerticalLayout {
         incluir.addClickListener(e -> incluir());
         confirmar.addClickListener(e -> pedirConfirmacao());
         descartar.addClickListener(e -> descartar());
-        evento.addValueChangeListener(e -> atualizarBotoes());
+        // Os ingressos da cesta são do evento escolhido: trocar o evento descarta a cesta
+        evento.addValueChangeListener(e -> descartar());
         modalidade.addValueChangeListener(e -> atualizarBotoes());
         participanteNome.addValueChangeListener(e -> atualizarBotoes());
         participanteCpf.addValueChangeListener(e -> atualizarBotoes());
@@ -159,8 +161,31 @@ public class VendaView extends VerticalLayout {
     }
 
     private void incluir() {
-        // TODO: ler os campos, montar o CriarIngressoDTO, adicionar à cesta (sem chamar o domínio)
-        //       e validar CPF repetido na cesta; depois atualizarTela().
+        String cpf = participanteCpf.getValue();
+        for (CriarIngressoDTO i : cesta) {
+            if (i.cpfParticipante().equals(cpf)) {
+                Notification.show("CPF já incluído nesta venda", 5000, Notification.Position.MIDDLE)
+                        .addThemeVariants(NotificationVariant.ERROR);
+                return;
+            }
+        }
+
+        if ("PROMOCIONAL".equals(modalidade.getValue())
+                && Sistema.getCadastroPromocoes().getPromocaoPorEvento(evento.getValue().id()) == null) {
+            Notification.show("Este evento não tem ingressos promocionais", 5000, Notification.Position.MIDDLE)
+                    .addThemeVariants(NotificationVariant.ERROR);
+            return;
+        }
+
+        String textoJustificativa = "MEIA_ENTRADA".equals(modalidade.getValue()) ? justificativa.getValue() : null;
+        CriarIngressoDTO ingresso = new CriarIngressoDTO(null, modalidade.getValue(),
+                participanteNome.getValue(), cpf, textoJustificativa);
+        cesta.add(ingresso);
+
+        // Limpa só os dados do participante, para incluir o próximo
+        participanteNome.clear();
+        participanteCpf.clear();
+        justificativa.clear();
         atualizarTela();
     }
 
@@ -208,8 +233,11 @@ public class VendaView extends VerticalLayout {
     private void atualizarTela() {
         gridCesta.setItems(cesta);
         atualizarBotoes();
-        // TODO: recalcular o resumo (quantidade e valor total) e o estado dos botões.
-        resumo.setText(cesta.size() + " ingresso(s) na venda");
+        if (cesta.isEmpty()) {
+            resumo.setText("Nenhum ingresso na venda");
+        } else {
+            resumo.setText(cesta.size() + " ingresso(s) na venda - Total: R$ " + calcularTotalCesta());
+        }
     }
     private BigDecimal calcularPreco(CriarIngressoDTO dto) {
         Evento e = evento.getValue();

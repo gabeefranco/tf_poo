@@ -1,7 +1,9 @@
 package com.gabeefranco.cadastros;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.gabeefranco.Sistema;
 import com.gabeefranco.consultas.MetodoConsultaEventos;
@@ -43,15 +45,13 @@ public class CadastroEventos {
   public List<EntradaRankingEvento> getRanking() {
     CadastroVendas cv = Sistema.getCadastroVendas();
 
-    List<Evento> ordenados = eventos.stream()
-        .sorted((a, b) -> Integer.compare(cv.getQuantidadeVendida(b.id()), cv.getQuantidadeVendida(a.id())))
+    List<EntradaRankingEvento> ordenadas = eventos.stream()
+        .map(e -> new EntradaRankingEvento(0, e, cv.getQuantidadeVendida(e.id())))
+        .sorted(Comparator.comparingInt(EntradaRankingEvento::ingressosVendidos).reversed())
         .toList();
 
-    List<EntradaRankingEvento> ranking = new ArrayList<>();
-    for (int i = 0; i < ordenados.size(); i++) {
-      Evento e = ordenados.get(i);
-      ranking.add(new EntradaRankingEvento(i + 1, e, cv.getQuantidadeVendida(e.id())));
-    }
-    return ranking;
+    return IntStream.range(0, ordenadas.size())
+        .mapToObj(i -> new EntradaRankingEvento(i + 1, ordenadas.get(i).evento(), ordenadas.get(i).ingressosVendidos()))
+        .toList();
   }
 }

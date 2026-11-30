@@ -3,8 +3,10 @@ package com.gabeefranco.cadastros;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.gabeefranco.Sistema;
 import com.gabeefranco.consultas.MetodoConsultaEventos;
 import com.gabeefranco.dto.CriarEventoDTO;
+import com.gabeefranco.entidades.EntradaRankingEvento;
 import com.gabeefranco.entidades.Evento;
 
 public class CadastroEventos {
@@ -36,5 +38,20 @@ public class CadastroEventos {
         }
       }
       return null;
+  }
+
+  public List<EntradaRankingEvento> getRanking() {
+    CadastroVendas cv = Sistema.getCadastroVendas();
+
+    List<Evento> ordenados = eventos.stream()
+        .sorted((a, b) -> Integer.compare(cv.getQuantidadeVendida(b.id()), cv.getQuantidadeVendida(a.id())))
+        .toList();
+
+    List<EntradaRankingEvento> ranking = new ArrayList<>();
+    for (int i = 0; i < ordenados.size(); i++) {
+      Evento e = ordenados.get(i);
+      ranking.add(new EntradaRankingEvento(i + 1, e, cv.getQuantidadeVendida(e.id())));
+    }
+    return ranking;
   }
 }

@@ -1,5 +1,6 @@
 package com.gabeefranco.ui;
 
+import com.gabeefranco.Sistema;
 import com.gabeefranco.entidades.EntradaRankingEvento;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
@@ -34,8 +35,6 @@ public class RankingEventosView extends VerticalLayout {
     }
 
     private void atualizarRanking() {
-        // TODO: consultar os eventos ordenados pela quantidade de ingressos vendidos (decrescente)
-        //       e preencher gridRanking.setItems(...).
-        gridRanking.setItems();
+        gridRanking.setItems(Sistema.getCadastroEventos().getRanking());
     }
 }

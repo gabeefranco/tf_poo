@@ -79,13 +79,13 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
         gridVendas.addColumn(Venda::id).setHeader("Venda").setAutoWidth(true);
         gridVendas.addColumn(Venda::comprador).setHeader("Comprador").setAutoWidth(true).setSortable(true);
         gridVendas.addColumn(Venda::dataHora).setHeader("Data/hora").setAutoWidth(true).setSortable(true);
-        gridVendas.addColumn(v -> Sistema.getCadastroVendas().getValorTotal(v.id())).setHeader("Valor total (R$)").setAutoWidth(true);
+        gridVendas.addColumn(v -> Formatos.moeda(Sistema.getCadastroVendas().getValorTotal(v.id()))).setHeader("Valor total (R$)").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getId).setHeader("Ingresso").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getModalidade).setHeader("Modalidade").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getParticipanteNome).setHeader("Participante").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getParticipanteCpf).setHeader("CPF").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getJustificativa).setHeader("Justificativa").setAutoWidth(true);
-        gridIngressos.addColumn(i -> i.calcularPreco(eventoAtual.precoBase())).setHeader("Preço").setAutoWidth(true);
+        gridIngressos.addColumn(i -> Formatos.moeda(i.calcularPreco(eventoAtual.precoBase()))).setHeader("Preço").setAutoWidth(true);
        gridIngressos.addColumn(i -> {
             if (i.permiteEntradaAntecipada()) {
                 return "Sim";
@@ -143,7 +143,7 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
         eventoAtual = evento;
         titulo.setText(evento.titulo());
 
-        detalhePreco.setText("Preço-base: " + evento.precoBase());
+        detalhePreco.setText("Preço-base: R$ " + Formatos.moeda(evento.precoBase()));
         detalheDataLocal.setText("Dia " + evento.data().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " em " + evento.local());
         detalheDescricao.setText(evento.descricao());
         detalheCapacidade.setText("Capacidade máxima: " + evento.capacidade());

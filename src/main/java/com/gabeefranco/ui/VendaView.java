@@ -88,7 +88,7 @@ public class VendaView extends VerticalLayout {
         gridCesta.addColumn(CriarIngressoDTO::nomeParticipante).setHeader("Participante").setAutoWidth(true);
         gridCesta.addColumn(CriarIngressoDTO::cpfParticipante).setHeader("CPF").setAutoWidth(true);
         gridCesta.addColumn(CriarIngressoDTO::justificativa).setHeader("Justificativa").setAutoWidth(true);
-        gridCesta.addColumn(this::calcularPreco).setHeader("Preço (R$)").setAutoWidth(true);
+        gridCesta.addColumn(dto -> Formatos.moeda(calcularPreco(dto))).setHeader("Preço (R$)").setAutoWidth(true);
         // TODO: coluna "Preço" com o preço calculado polimorficamente (Ingresso.calcularPreco).
         gridCesta.addComponentColumn(item -> {
             Button remover = new Button(VaadinIcon.TRASH.create(), e -> remover(item));
@@ -205,7 +205,7 @@ public class VendaView extends VerticalLayout {
         dialogo.add(new Paragraph("Comprador: " + comprador.getValue()));
         dialogo.add(new Paragraph("Evento: " + evento.getValue().titulo()));
         dialogo.add(new Paragraph("Quantidade de ingressos: " + cesta.size()));
-        dialogo.add(new Paragraph("Valor total: R$ " + calcularTotalCesta()));
+        dialogo.add(new Paragraph("Valor total: R$ " + Formatos.moeda(calcularTotalCesta())));
         Button sim = new Button("Confirmar", e -> {
             dialogo.close();
             registrar();
@@ -236,7 +236,7 @@ public class VendaView extends VerticalLayout {
         if (cesta.isEmpty()) {
             resumo.setText("Nenhum ingresso na venda");
         } else {
-            resumo.setText(cesta.size() + " ingresso(s) na venda - Total: R$ " + calcularTotalCesta());
+            resumo.setText(cesta.size() + " ingresso(s) na venda - Total: R$ " + Formatos.moeda(calcularTotalCesta()));
         }
     }
     private BigDecimal calcularPreco(CriarIngressoDTO dto) {

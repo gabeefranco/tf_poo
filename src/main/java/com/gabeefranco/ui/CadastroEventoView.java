@@ -6,6 +6,7 @@ import com.gabeefranco.Sistema;
 import com.gabeefranco.dto.CriarEventoDTO;
 import com.gabeefranco.entidades.Evento;
 import com.gabeefranco.entidades.Promocao;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.datepicker.DatePicker;
@@ -113,7 +114,8 @@ public class CadastroEventoView extends VerticalLayout {
            
         }
 
-        // TODO: navegar para tela deste evento criado, quando EventoView estiver finalizada  
+        Notification.show("Evento cadastrado com o código " + e.id(), 4000, Position.TOP_CENTER);
+        UI.getCurrent().navigate(EventoView.class, e.id());
     }
 
     private void limpar() {

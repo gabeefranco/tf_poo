@@ -55,7 +55,7 @@ public class EventosView extends VerticalLayout {
         grid.addColumn(Evento::horarioInicio).setHeader("Início").setAutoWidth(true);
         grid.addColumn(Evento::local).setHeader("Local").setAutoWidth(true).setSortable(true);
         grid.addColumn(Evento::capacidade).setHeader("Capacidade").setAutoWidth(true);
-        grid.addColumn(Evento::precoBase).setHeader("Preço-base").setAutoWidth(true);
+        grid.addColumn(e -> Formatos.moeda(e.precoBase())).setHeader("Preço-base").setAutoWidth(true);
         grid.setSizeFull();
     }
 

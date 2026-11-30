@@ -3,6 +3,7 @@ package com.gabeefranco.cadastros;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
 
 import com.gabeefranco.Sistema;
 import com.gabeefranco.dto.CriarIngressoDTO;
@@ -40,6 +41,20 @@ public class CadastroVendas {
     }
 
     return null;
+  }
+
+  public BigDecimal getValorTotal(String vendaId) {
+    Venda venda = getVendaPorId(vendaId);
+    if (venda == null) {
+        throw new IllegalArgumentException("Venda não encontrada");
+    }
+    Evento evento = Sistema.getCadastroEventos().getEventoPorId(venda.eventoId());
+
+    BigDecimal total = BigDecimal.ZERO;
+    for (Ingresso i : Sistema.getCadastroIngressos().getIngressos(vendaId)) {
+        total = total.add(i.calcularPreco(evento.precoBase()));
+    }
+    return total;
   }
   public Venda registrarVenda(CriarVendaDTO dto, List<CriarIngressoDTO> ingressos) {
     // ---------- FASE 1: validar (nada é criado ainda) ----------

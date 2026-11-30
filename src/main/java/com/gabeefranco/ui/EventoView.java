@@ -79,15 +79,13 @@ public class EventoView extends VerticalLayout implements HasUrlParameter<String
         gridVendas.addColumn(Venda::id).setHeader("Venda").setAutoWidth(true);
         gridVendas.addColumn(Venda::comprador).setHeader("Comprador").setAutoWidth(true).setSortable(true);
         gridVendas.addColumn(Venda::dataHora).setHeader("Data/hora").setAutoWidth(true).setSortable(true);
-        // TODO: coluna "Valor total" (soma dos preços dos ingressos da venda).
-
+        gridVendas.addColumn(v -> Sistema.getCadastroVendas().getValorTotal(v.id())).setHeader("Valor total (R$)").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getId).setHeader("Ingresso").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getModalidade).setHeader("Modalidade").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getParticipanteNome).setHeader("Participante").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getParticipanteCpf).setHeader("CPF").setAutoWidth(true);
         gridIngressos.addColumn(Ingresso::getJustificativa).setHeader("Justificativa").setAutoWidth(true);
-        gridIngressos.addColumn(i -> i.calcularPreco(eventoAtual.precoBase()))
-                .setHeader("Preço").setAutoWidth(true);
+        gridIngressos.addColumn(i -> i.calcularPreco(eventoAtual.precoBase())).setHeader("Preço").setAutoWidth(true);
        gridIngressos.addColumn(i -> {
             if (i.permiteEntradaAntecipada()) {
                 return "Sim";
